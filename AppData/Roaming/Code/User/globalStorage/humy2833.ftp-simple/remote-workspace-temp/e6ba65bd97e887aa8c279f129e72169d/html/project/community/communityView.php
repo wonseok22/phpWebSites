@@ -38,9 +38,10 @@
 
                 $sql = "UPDATE Community SET communityView = communityView + 1 WHERE CommunityID";
                 $connect -> query($sql);
-
                 if($result){
                     $communityInfo = $result -> fetch_array(MYSQLI_ASSOC);
+
+
             ?>
                 <h3 class="section__title"><?=$communityInfo['communityTitle']?></h3>
                 <p class="section__desc"><?=$communityInfo['communityAuthor']?> | <?=date('Y-m-d H:i', $communityInfo['communityRegTime'])?> | 조회수: <?=$communityInfo['communityView']?></p>
@@ -55,14 +56,9 @@
                     </div>
                     
                     <div class="like_con">
-                        <div class="button-container like-container" name="like" onclick="boardLike()">
-                            <a href="#c">
+                        <div class="button-container like-container" name="like" onclick="boardLike(<?=$communityInfo['CommunityID']?>)">
+                            <a href="#c" class="liking">
                             <i class="fa fa-heart-o"> Like</i>    
-                            </a>
-                        </div>
-                        <div class="button-container dislike-container">
-                            <a href="#c">
-                            <i class="fa fa-heart"> Dislike</i>
                             </a>
                         </div>
                     </div>
@@ -94,15 +90,14 @@
             let notice = confirm("정말 삭제하시겠습니까?", "");
             return notice;
         }
-
-        function boardLike(CommunityID){
+        function boardLike(communityID){
+            console.log(communityID)
             $.ajax({
             type : "POST",           
             url : "likeCheck.php",     
-            data : {"CommunityID": CommunityID},     
-            dataType : "json",
+            data : { "CommunityID" : communityID},     
             success : function(data){ 
-                $("#like").text("좋아요 : "+data.result);
+                document.querySelector(".like_text").innerHTML = data;
             },
             error : function(request, status, error){
                 console.log("request" + request);
@@ -111,6 +106,7 @@
             }
             });
         }
+
     </script>
 </body>
 </html>
